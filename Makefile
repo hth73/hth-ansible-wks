@@ -22,9 +22,15 @@ export KUBECONFIG := $(KUBECONFIG_FILE)
 # --------------------------------------------------
 # Versions
 # --------------------------------------------------
-# Cilium-Version steht in inventory/kubeone/kubeone.yaml (helmReleases)
+# Zentral gepflegt in hth-kubernetes/versions.env. Wird von dort gelesen,
+# wenn das Repo daneben liegt; sonst gelten die Werte unten.
+# Kubernetes- und Cilium-Version stehen in inventory/kubeone/kubeone.yaml,
+# "make versions" in hth-kubernetes trägt sie dort ein.
+VERSIONS_FILE ?= $(abspath $(REPO_ROOT)/../hth-kubernetes/versions.env)
+-include $(VERSIONS_FILE)
+
 CERT_MANAGER_VERSION ?= v1.22.0
-TRAEFIK_VERSION ?= 42.4.0
+TRAEFIK_VERSION ?= 43.3.1
 
 # Optionale KubeOne-Flags, z. B. KUBEONE_FLAGS="--verbose --debug"
 KUBEONE_FLAGS ?=
@@ -45,6 +51,7 @@ help:
 	@echo
 	@echo "Optionale Variablen:"
 	@echo "  KUBEONE_FLAGS=\"--verbose --debug\""
+	@echo "  VERSIONS_FILE=$(VERSIONS_FILE)"
 	@echo "  CERT_MANAGER_VERSION=$(CERT_MANAGER_VERSION)"
 	@echo "  TRAEFIK_VERSION=$(TRAEFIK_VERSION)"
 
