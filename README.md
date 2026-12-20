@@ -49,11 +49,12 @@ The central entry point with all installation variants and applications is the
 | K3s | [packer/coreos](packer/coreos/README.md), [vagrant/coreos](vagrant/coreos/) (`Vagrantfile_k3s_cluster`) | – | [README_k3s.md](https://github.com/hth73/hth-kubernetes/blob/main/README_k3s.md) |
 | kubeadm | [packer/coreos](packer/coreos/README.md), [vagrant/coreos](vagrant/coreos/) (`Vagrantfile_k8s_cluster`) | – | [README_k8s_kubeadm.md](https://github.com/hth73/hth-kubernetes/blob/main/README_k8s_kubeadm.md) |
 | Kubespray | [packer/coreos](packer/coreos/README.md), [vagrant/coreos](vagrant/coreos/) | [inventory/kubespray](inventory/kubespray/), submodule [kubespray/upstream](kubespray/) | [README_k8s_kubespray.md](https://github.com/hth73/hth-kubernetes/blob/main/README_k8s_kubespray.md) |
-| KubeOne | [packer/flatcar](packer/flatcar/README.md), [vagrant/flatcar](vagrant/flatcar/) | [inventory/kubeone](inventory/kubeone/), [Makefile](Makefile) (`make bootstrap`), submodule [kubeone](kubeone/) | [README_k8s_kubeone.md](https://github.com/hth73/hth-kubernetes/blob/main/README_k8s_kubeone.md) |
+| KubeOne | [packer/flatcar](packer/flatcar/README.md), [vagrant/flatcar](vagrant/flatcar/) | [inventory/kubeone](inventory/kubeone/), [Makefile](Makefile) (`make bootstrap`, `make platform`; full build via `make cluster` in hth-kubernetes), submodule [kubeone](kubeone/) | [README_k8s_kubeone.md](https://github.com/hth73/hth-kubernetes/blob/main/README_k8s_kubeone.md) |
 
 Current KubeOne stack: KubeOne `v1.15.2`, Kubernetes `v1.37.4`, Flatcar `4757.2.6`, Cilium `1.20.6`.
-Platform components and applications (cert-manager, Traefik, Argo CD `v3.6.7`, MetalLB, apps)
-are managed in [hth-kubernetes](https://github.com/hth73/hth-kubernetes).
+Versions are maintained centrally in [hth-kubernetes/versions.env](https://github.com/hth73/hth-kubernetes/blob/main/versions.env).
+The complete build (KubeOne, cert-manager, Traefik, Argo CD) runs with `make cluster` in
+[hth-kubernetes](https://github.com/hth73/hth-kubernetes); MetalLB, OpenBao and the apps are managed by Argo CD.
 
 Submodules:
 

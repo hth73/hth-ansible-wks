@@ -20,9 +20,19 @@ ports:
     hostPort: 443
     nodePort: 30443
 
+# Feste IP aus dem MetalLB-Pool lan-pool. Bis MetalLB über Argo CD läuft,
+# steht EXTERNAL-IP auf <pending>; hostPort 80/443 funktioniert schon vorher.
 service:
+  annotations:
+    metallb.io/loadBalancerIPs: 192.168.178.230
   spec:
-    type: NodePort
+    type: LoadBalancer
+
+# Ingress-Status bekommt die LoadBalancer-IP (ADDRESS in kubectl get ingress)
+providers:
+  kubernetesIngress:
+    publishedService:
+      enabled: true
 
 affinity:
   podAntiAffinity:

@@ -61,5 +61,15 @@ operator:
   podDisruptionBudget:
     enabled: true
 
+# Hubble: Flow-Beobachtung. Relay sammelt die Flows aller Nodes, die UI zeigt
+# sie an. Erreichbar über Traefik unter https://hubble.htdom.lan
+# (Ingress + Zertifikat: hth-kubernetes/infrastructure/cilium, make hubble).
 hubble:
-  enabled: false
+  enabled: true
+  relay:
+    enabled: true
+  ui:
+    enabled: true
+    # wie Traefik auf die Worker, der Master hat einen NoSchedule-Taint
+    nodeSelector:
+      node-role.kubernetes.io/worker: "true"

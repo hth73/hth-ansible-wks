@@ -4,7 +4,7 @@ name: kubernetes
 
 # Kubernetes-Version
 versions:
-  kubernetes: v1.37.2
+  kubernetes: v1.37.4
 
 # Cloud-Provider
 cloudProvider:
@@ -81,7 +81,7 @@ helmReleases:
     chart: cilium
     repoURL: https://helm.cilium.io/
     namespace: kube-system
-    version: "1.20.4"
+    version: "1.20.6"
     wait: true
     timeout: 10m
     values:
