@@ -23,8 +23,7 @@ export KUBECONFIG := $(KUBECONFIG_FILE)
 # Versions
 # --------------------------------------------------
 # Cilium-Version steht in inventory/kubeone/kubeone.yaml (helmReleases)
-CERT_MANAGER_VERSION ?= v1.21.3
-METALLB_VERSION ?= 0.16.2
+CERT_MANAGER_VERSION ?= v1.22.0
 TRAEFIK_VERSION ?= 42.4.0
 
 # Optionale KubeOne-Flags, z. B. KUBEONE_FLAGS="--verbose --debug"
@@ -40,14 +39,13 @@ help:
 	@echo
 	@echo "Targets:"
 	@echo "  make bootstrap   Kubernetes + Cilium mit KubeOne installieren"
-	@echo "  make platform    cert-manager, MetalLB, Traefik + Konfiguration"
+	@echo "  make platform    cert-manager, Traefik + Konfiguration"
 	@echo "  make verify      Cluster-Zustand pruefen"
 	@echo "  make cluster     bootstrap + platform + verify"
 	@echo
 	@echo "Optionale Variablen:"
 	@echo "  KUBEONE_FLAGS=\"--verbose --debug\""
 	@echo "  CERT_MANAGER_VERSION=$(CERT_MANAGER_VERSION)"
-	@echo "  METALLB_VERSION=$(METALLB_VERSION)"
 	@echo "  TRAEFIK_VERSION=$(TRAEFIK_VERSION)"
 
 # --------------------------------------------------
@@ -74,20 +72,14 @@ platform:
 	}
 	kubectl wait --for=condition=Ready nodes --all --timeout=300s
 	helm repo add jetstack https://charts.jetstack.io --force-update
-	helm repo add metallb https://metallb.github.io/metallb --force-update
 	helm repo add traefik https://traefik.github.io/charts --force-update
-	helm repo update jetstack metallb traefik
+	helm repo update jetstack traefik
 	helm upgrade --install cert-manager jetstack/cert-manager \
 		--namespace cert-manager --create-namespace \
 		--version "$(CERT_MANAGER_VERSION)" \
 		--values "$(HELM_VALUES)/cert-manager.yaml" \
 		--wait --timeout 10m
-	helm upgrade --install metallb metallb/metallb \
-		--namespace metallb-system --create-namespace \
-		--version "$(METALLB_VERSION)" \
-		--wait --timeout 10m 
 	kubectl apply -f "$(HELM_CONFIGS)/cert-manager/"
-	kubectl apply -f "$(HELM_CONFIGS)/metallb/"
 	helm upgrade --install traefik traefik/traefik \
 		--namespace traefik --create-namespace \
 		--version "$(TRAEFIK_VERSION)" \
