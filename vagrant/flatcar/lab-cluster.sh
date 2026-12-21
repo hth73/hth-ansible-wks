@@ -11,6 +11,10 @@ set -Eeuo pipefail
 SCRIPT_DIR="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd -P)"
 REPO_ROOT="$(cd -- "$SCRIPT_DIR/../.." && pwd -P)"
 
+# hth-kubernetes liegt neben hth-ansible-wks (für OpenBao)
+HTH_KUBERNETES_DIR="${HTH_KUBERNETES_DIR:-$REPO_ROOT/../hth-kubernetes}"
+OPENBAO_SCRIPT="$HTH_KUBERNETES_DIR/scripts/openbao.sh"
+
 MASTER="flatcar-master1"
 WORKERS=("flatcar-worker1" "flatcar-worker2")
 
@@ -105,6 +109,22 @@ cleanup_terminated_pods() {
     kubectl delete pods -A --field-selector=status.phase=Failed --ignore-not-found
 }
 
+# OpenBao versiegelt sich bei jedem Neustart (Shamir). Keys kommen aus gopass.
+unseal_openbao() {
+    if ! kubectl get pod openbao-0 -n openbao >/dev/null 2>&1; then
+        log "OpenBao nicht installiert, uebersprungen."
+        return 0
+    fi
+    [[ -x "$OPENBAO_SCRIPT" ]] || { log "WARN: $OPENBAO_SCRIPT fehlt, OpenBao bleibt versiegelt."; return 0; }
+
+    log "Entsperre OpenBao ..."
+    if OPENBAO_WAIT_TIMEOUT=300 "$OPENBAO_SCRIPT" wait && "$OPENBAO_SCRIPT" unseal; then
+        log "OpenBao entsperrt."
+    else
+        log "WARN: OpenBao konnte nicht entsperrt werden. Spaeter: make openbao-unseal (in hth-kubernetes)"
+    fi
+}
+
 down() {
     require vagrant kubectl ssh
     [[ -s "$KUBECONFIG" ]] || die "Kubeconfig nicht gefunden: $KUBECONFIG"
@@ -157,6 +177,8 @@ up() {
     kubectl -n kube-system rollout status deployment/coredns --timeout=300s
 
     cleanup_terminated_pods
+
+    unseal_openbao
 
     log "Cluster gestartet."
     kubectl get nodes -o wide
